@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPTS // Premium Option Strategy Sandbox</title>
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="obsidian-theme">
+  <!-- Dynamic Glowing Background Gradients -->
+  <div class="bg-glow bg-glow-primary"></div>
+  <div class="bg-glow bg-glow-secondary"></div>
+
+  <!-- Main Application Container -->
+  <div class="app-container">
+    
+    <!-- Top Global Header Bar -->
+    <header class="app-header">
+      <div class="header-logo">
+        <span class="logo-accent">⚡</span>
+        <h1>OPTS <span class="logo-subtitle">// Strategy Sandbox</span></h1>
+      </div>
+      
+      <!-- Live Stats & Global Parameters -->
+      <div class="global-params">
+
+        <!-- Underlying Selector -->
+        <div class="param-card underlying-selector-card">
+          <span class="param-label">UNDERLYING</span>
+          <select id="underlying-select" class="param-select underlying-select">
+            <optgroup label="── Indices ──">
+              <option value="NIFTY" selected>NIFTY 50</option>
+              <option value="BANKNIFTY">BANK NIFTY</option>
+              <option value="FINNIFTY">FIN NIFTY</option>
+              <option value="MIDCPNIFTY">MIDCAP NIFTY</option>
+              <option value="SENSEX">SENSEX</option>
+            </optgroup>
+            <optgroup label="── F&O Stocks ──">
+              <option value="RELIANCE">RELIANCE</option>
+              <option value="HDFCBANK">HDFCBANK</option>
+              <option value="TCS">TCS</option>
+              <option value="INFY">INFY</option>
+              <option value="ICICIBANK">ICICIBANK</option>
+              <option value="WIPRO">WIPRO</option>
+              <option value="SBIN">SBIN</option>
+              <option value="BHARTIARTL">BHARTIARTL</option>
+              <option value="AXISBANK">AXISBANK</option>
+              <option value="LT">LT</option>
+              <option value="KOTAKBANK">KOTAKBANK</option>
+              <option value="BAJFINANCE">BAJFINANCE</option>
+              <option value="MARUTI">MARUTI</option>
+              <option value="TITAN">TITAN</option>
+              <option value="HINDUNILVR">HINDUNILVR</option>
+              <option value="TATAMOTORS">TATAMOTORS</option>
+              <option value="SUNPHARMA">SUNPHARMA</option>
+              <option value="ASIANPAINT">ASIANPAINT</option>
+              <option value="ULTRACEMCO">ULTRACEMCO</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <!-- Spot Price Display -->
+        <div class="param-card">
+          <span class="param-label">SPOT PRICE</span>
+          <span class="param-value text-cyan" id="underlying-spot">₹24,500.00</span>
+        </div>
+
+        <!-- Primary Expiry Selector -->
+        <div class="param-card expiry-selector-card">
+          <span class="param-label">EXPIRY</span>
+          <select id="primary-expiry-select" class="param-select expiry-select">
+            <option value="">— Load Chain —</option>
+          </select>
+        </div>
+
+        <!-- Secondary Expiry (Calendar strategies) -->
+        <div class="param-card expiry-selector-card" id="secondary-expiry-card" style="display:none;">
+          <span class="param-label">2ND EXPIRY</span>
+          <select id="secondary-expiry-select" class="param-select expiry-select">
+            <option value="">— Select —</option>
+          </select>
+        </div>
+
+        <!-- IV Slider -->
+        <div class="param-card range-param">
+          <label class="param-label" for="global-iv">EST. ANNUAL IV (%)</label>
+          <div class="slider-group">
+            <input type="range" id="global-iv" min="5" max="50" value="15" step="0.5">
+            <span class="param-value" id="global-iv-value">15.0%</span>
+          </div>
+        </div>
+
+        <!-- Days to Expiry Slider -->
+        <div class="param-card range-param">
+          <label class="param-label" for="days-to-expiry">DAYS TO EXPIRY</label>
+          <div class="slider-group">
+            <input type="range" id="days-to-expiry" min="1" max="60" value="7" step="1">
+            <span class="param-value" id="days-to-expiry-value">7 Days</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global Tabs Navigation Bar -->
+    <nav class="app-tabs-nav">
+      <button class="tab-nav-btn active" data-tab="tab-data-matrix">
+        <span class="tab-icon">📊</span> Data Sandbox &amp; 2x2 Matrix
+      </button>
+      <button class="tab-nav-btn" data-tab="tab-strategy-explorer">
+        <span class="tab-icon">⚡</span> Option Strategy Explorer
+      </button>
+      <button class="tab-nav-btn" data-tab="tab-algo-console" id="tab-btn-algo">
+        <span class="tab-icon">🚀</span> Kotak Neo Algo Console
+      </button>
+
+      <!-- Connection Status Button (opens Login Drawer) -->
+      <button class="neo-connect-btn" id="btn-header-connect" title="Connect to Kotak Neo API">
+        <span class="badge-dot" id="header-dot"></span>
+        <span id="header-connect-label">Connect Neo</span>
+      </button>
+    </nav>
+
+    <!-- Main Workspace Content Wrapper -->
+    <main class="app-workspace-tabbed">
+      
+      <!-- ================= TAB 1: DATA SANDBOX & MATRIX ================= -->
+      <div id="tab-data-matrix" class="tab-content active">
+        <div class="tab-grid-columns">
+          
+          <!-- Column A: Option Chain Upload and View -->
+          <div class="data-side-pane">
+            <!-- Card 1: Data Input Loader -->
+            <section class="card glass-card">
+              <div class="card-header">
+                <h3>Option Chain Input</h3>
+                <span class="badge badge-indigo">Step 1</span>
+              </div>
+              <div class="card-content">
+                <p class="helper-text mb-3">Fetch live chain via Kotak Neo, paste NSE table data, or upload a CSV.</p>
+                
+                <div class="input-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button id="btn-fetch-live-chain" class="btn btn-primary" style="flex: 1; min-width: 120px;">
+                    <span class="btn-icon">🔴</span> Fetch Live
+                  </button>
+                  <button id="btn-load-demo" class="btn btn-secondary" style="flex: 1; min-width: 100px;">
+                    <span class="btn-icon">📁</span> Load Demo
+                  </button>
+                  <button id="btn-trigger-upload" class="btn btn-secondary" style="flex: 1; min-width: 100px;">
+                    <span class="btn-icon">📤</span> Upload CSV
+                  </button>
+                </div>
+                <input type="file" id="file-upload" accept=".csv,.txt" style="display: none;">
+
+                <!-- Chain Load Status -->
+                <div class="chain-load-status" id="chain-load-status" style="display:none;">
+                  <div class="status-spinner"></div>
+                  <span id="chain-load-msg">Fetching option chain...</span>
+                </div>
+
+                <div class="or-separator"><span>OR PASTE TABLE DATA</span></div>
+
+                <textarea id="pasted-data" class="custom-textarea" placeholder="Paste Option Chain table rows here (Columns: Strike, Call LTP, Put LTP)..."></textarea>
+                
+                <button id="btn-parse-pasted" class="btn btn-primary btn-full mt-3">
+                  Process Pasted Data
+                </button>
+              </div>
+            </section>
+          </div> <!-- Close data-side-pane (left column) -->
+
+          <!-- Column B: Active Option Chain (Right column, full height) -->
+          <div class="matrix-main-pane">
+            <section class="card glass-card flex-grow scrollable-card h-100" style="display: flex; flex-direction: column; height: 100%;">
+              <div class="card-header">
+                <h3>Active Option Chain Strikes</h3>
+                <span class="badge badge-cyan" id="expiry-badge">Load Chain to Begin</span>
+              </div>
+
+              <!-- Expiry Tabs Row (shown after multi-expiry chain is loaded) -->
+              <div class="expiry-tabs-row" id="expiry-tabs-row" style="display:none;">
+                <!-- Expiry tab pills rendered by JS -->
+              </div>
+
+              <div class="card-content chain-table-container flex-grow" style="overflow-y: auto;">
+                <table class="chain-table" id="chain-table">
+                  <thead>
+                    <tr>
+                      <th>CALL LTP</th>
+                      <th>STRIKE</th>
+                      <th>PUT LTP</th>
+                    </tr>
+                  </thead>
+                  <tbody id="chain-table-body">
+                    <tr>
+                      <td colspan="3" class="empty-state">No Option Chain Loaded.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= TAB 2: STRATEGY EXPLORER & SANDBOX ================= -->
+      <div id="tab-strategy-explorer" class="tab-content">
+        <div class="explorer-workspace-layout">
+          
+          <!-- 2x2 Strategy Matrix Dashboard (Moved to Top of Tab 2) -->
+          <section class="card glass-card matrix-dashboard-section" id="matrix-dashboard-section">
+            <div class="card-header">
+              <h3>2x2 Strategy Matrix Dashboard</h3>
+              <div class="matrix-header-controls">
+                <div class="matrix-filters">
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="filter-hedged" checked>
+                    <span class="checkmark"></span> Hedged Only
+                  </label>
+                  <select id="filter-sentiment" class="custom-select">
+                    <option value="ALL">All Market Sentiments</option>
+                    <option value="BULLISH">Bullish Strategies</option>
+                    <option value="BEARISH">Bearish Strategies</option>
+                    <option value="NEUTRAL">Neutral Strategies</option>
+                  </select>
+                </div>
+                <div class="matrix-toggle-btns">
+                  <button id="btn-expand-matrix" class="btn-matrix-expand" title="Expand to full screen">⤢ Expand</button>
+                  <button id="btn-collapse-matrix" class="btn-matrix-collapse" title="Exit full screen">✕ Close</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-content matrix-card-content" style="padding: 1rem 1.25rem; overflow: visible;">
+              <p class="helper-text mb-3">Compare strategies across quadrants by Risk/Reward and Win Probability. <strong>In fullscreen</strong>: click nodes to select, then jump to filtered list below.</p>
+              
+              <!-- 2x2 Coordinate Grid -->
+              <div class="matrix-wrapper flex-grow">
+                <div class="matrix-axis-y-label">PROBABILITY OF PROFIT (PoP) &rarr;</div>
+                <div class="matrix-axis-x-label">&larr; RISK / REWARD RATIO (R:R)</div>
+                
+                <div class="matrix-grid" style="height: 100%;">
+                  <!-- Top-Left: High PoP, High Yield -->
+                  <div class="matrix-quadrant quad-tl" data-quadrant="TL">
+                    <div class="quadrant-title">HIGH WIN // STABLE</div>
+                    <div class="quadrant-nodes" id="quad-nodes-TL"></div>
+                  </div>
+                  
+                  <!-- Top-Right: High PoP, Conservative -->
+                  <div class="matrix-quadrant quad-tr" data-quadrant="TR">
+                    <div class="quadrant-title">HIGH WIN // CONSERVATIVE</div>
+                    <div class="quadrant-nodes" id="quad-nodes-TR"></div>
+                  </div>
+                  
+                  <!-- Bottom-Left: Low PoP, Aggressive High Yield -->
+                  <div class="matrix-quadrant quad-bl" data-quadrant="BL">
+                    <div class="quadrant-title">HIGH YIELD // AGGRESSIVE</div>
+                    <div class="quadrant-nodes" id="quad-nodes-BL"></div>
+                  </div>
+                  
+                  <!-- Bottom-Right: Low PoP, Avoid -->
+                  <div class="matrix-quadrant quad-br" data-quadrant="BR">
+                    <div class="quadrant-title">SPECULATIVE // AVOID</div>
+                    <div class="quadrant-nodes" id="quad-nodes-BR"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Matrix Multi-Selection Action Bar -->
+            <div class="matrix-selection-bar" id="matrix-selection-bar">
+              <span class="matrix-selection-info">
+                <span class="selection-dot"></span>
+                <span id="matrix-selection-count">0 strategies selected</span>
+              </span>
+              <div class="matrix-selection-actions">
+                <button id="btn-clear-selection" class="btn-ghost-sm">Clear</button>
+                <button id="btn-view-selected" class="btn btn-primary btn-sm">View Selected Strategies ↓</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Full-Width Strategy Presets Grid Rows -->
+          <section class="card glass-card mb-3" id="strategy-presets-section">
+            <div class="card-header">
+              <h3>Options Strategy Presets (Click Row to Sandbox)</h3>
+              <div class="presets-header-right">
+                <span class="badge badge-indigo" id="presets-badge">Presets List</span>
+                <button id="btn-clear-matrix-filter" class="matrix-filter-chip" style="display:none;">
+                  <span>Matrix Filter Active</span> <span class="chip-x">✕</span>
+                </button>
+              </div>
+            </div>
+            <div class="card-content" style="padding: 0.75rem 1.25rem;">
+              <div class="strategy-rows-list" id="explorer-presets-fullwidth-list">
+                <!-- Preset rows will render here full-width horizontally from left to right -->
+              </div>
+            </div>
+          </section>
+
+          <!-- Strategy Details and Tweaker Workspace (Full-Width, revealed below) -->
+          <div class="strategy-explorer-board sandbox-expand-wrapper" id="variant-sandbox-workspace" style="width: 100%;">
+            <div class="sandbox-expand-content">
+            
+              <!-- 4-Variant Combinations Display Grid -->
+              <section class="card glass-card mb-3">
+                <div class="card-header">
+                  <h3>Available Strike Combinations (Sorted by Max Profit)</h3>
+                  <span class="badge badge-indigo">Dynamic Combinations</span>
+                </div>
+                <div class="card-content">
+                  <div class="variants-container" id="variants-list-container">
+                    <!-- 4 dynamic variant horizontal cards with mini payoff charts go here -->
+                  </div>
+                </div>
+              </section>
+
+              <!-- Live Legs Sandbox Workspace (displays when a variant is selected) -->
+              <div class="sandbox-workspace" id="sandbox-area-container">
+                <div class="sandbox-header-accent">
+                  <span class="accent-line"></span>
+                  <h4>ACTIVE SANDBOX CONFIGURATOR</h4>
+                  <span class="accent-line"></span>
+                </div>
+
+                <!-- Calendar Strategy Expiry Split Header (shown only for calendar strategies) -->
+                <div class="calendar-expiry-split" id="calendar-expiry-split" style="display:none;">
+                  <div class="calendar-expiry-badge weekly-badge">
+                    <span class="expiry-type-icon">📅</span>
+                    <div>
+                      <div class="expiry-type-label">NEAR-TERM</div>
+                      <div class="expiry-type-sub" id="calendar-weekly-label">Weekly Expiry</div>
+                    </div>
+                    <span class="expiry-tag">SHORT LEG</span>
+                  </div>
+                  <div class="calendar-expiry-divider">↔</div>
+                  <div class="calendar-expiry-badge monthly-badge">
+                    <span class="expiry-type-icon">🗓️</span>
+                    <div>
+                      <div class="expiry-type-label">FAR-TERM</div>
+                      <div class="expiry-type-sub" id="calendar-monthly-label">Monthly Expiry</div>
+                    </div>
+                    <span class="expiry-tag">LONG LEG</span>
+                  </div>
+                </div>
+
+                <div class="sandbox-columns-grid">
+                  
+                  <!-- Left: Full size SVG Chart Visualizer -->
+                  <section class="card glass-card flex-grow">
+                    <div class="card-header">
+                      <div class="title-group">
+                        <h3 id="active-strategy-name">Custom Sandbox</h3>
+                        <span class="strategy-badge badge-indigo" id="active-strategy-tag">CUSTOM SANDBOX</span>
+                      </div>
+                      <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <button id="btn-execute-neo" class="btn btn-primary btn-sm" style="font-size: 0.7rem; padding: 0.25rem 0.6rem; box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);" title="Execute active legs via Kotak Neo API">🚀 Execute Strategy</button>
+                        <button id="btn-reset-strategy" class="btn-icon-only" title="Reset Sandbox Strategy">🔄</button>
+                      </div>
+                    </div>
+                    
+                    <div class="card-content flex-column">
+                      <!-- Analytics Metrics Bar -->
+                      <div class="analytics-bar">
+                        <div class="stat-box">
+                          <span class="stat-label">MAX PROFIT</span>
+                          <span class="stat-value text-green" id="stat-max-profit">₹0</span>
+                        </div>
+                        <div class="stat-box">
+                          <span class="stat-label">MAX LOSS</span>
+                          <span class="stat-value text-red" id="stat-max-loss">₹0</span>
+                        </div>
+                        <div class="stat-box">
+                          <span class="stat-label">RISK/REWARD</span>
+                          <span class="stat-value" id="stat-risk-reward">N/A</span>
+                        </div>
+                        <div class="stat-box">
+                          <span class="stat-label">PROB. OF PROFIT</span>
+                          <span class="stat-value text-indigo" id="stat-pop">0%</span>
+                        </div>
+                        <div class="stat-box">
+                          <span class="stat-label">EST. CAPITAL</span>
+                          <span class="stat-value" id="stat-capital">₹0</span>
+                        </div>
+                      </div>
+
+                      <!-- Portfolio Greeks Bar -->
+                      <div class="greeks-bar mb-2">
+                        <div class="greek-box">
+                          <span class="greek-label">DELTA (Directional)</span>
+                          <span class="greek-value" id="greek-delta">0.00</span>
+                        </div>
+                        <div class="greek-box">
+                          <span class="greek-label">THETA (Time Decay)</span>
+                          <span class="greek-value" id="greek-theta">₹0 / day</span>
+                        </div>
+                        <div class="greek-box">
+                          <span class="greek-label">VEGA (Volatility)</span>
+                          <span class="greek-value" id="greek-vega">₹0 / 1% IV</span>
+                        </div>
+                        <div class="greek-box">
+                          <span class="greek-label">GAMMA (Accel)</span>
+                          <span class="greek-value" id="greek-gamma">0.0000</span>
+                        </div>
+                      </div>
+
+                      <!-- Interactive SVGLarge Chart -->
+                      <div class="chart-container-wrapper">
+                        <div class="chart-container" id="payoff-chart-container">
+                          <svg id="payoff-svg" width="100%" height="100%" viewBox="0 0 800 400" preserveAspectRatio="none">
+                            <!-- JS renders lines, grids, markers -->
+                          </svg>
+                          <div class="chart-tooltip" id="chart-tooltip">
+                            <div class="tooltip-title">Spot: <span id="tooltip-spot">₹22,000</span></div>
+                            <div class="tooltip-body">P&L: <span id="tooltip-pnl">₹0</span></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Breakeven display -->
+                      <div class="breakeven-info mt-2">
+                        <span class="info-label">BREAKEVEN(S) AT EXPIRY:</span>
+                        <span class="info-value text-violet" id="breakeven-values">₹0</span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <!-- Right: Active Legs Configurator Table -->
+                  <section class="card glass-card pane-legs-editor">
+                    <div class="card-header">
+                      <h3>Legs Configurator Sandbox</h3>
+                      <button id="btn-add-leg" class="btn btn-secondary btn-sm">+ Add Leg</button>
+                    </div>
+                    <div class="card-content flex-column scroll-editor-box">
+                      <div class="legs-container" id="legs-container">
+                        <!-- Active option legs rendered here -->
+                      </div>
+                    </div>
+                  </section>
+
+                </div>
+              </div>
+            
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= TAB 3: KOTAK NEO ALGO CONSOLE ================= -->
+      <div id="tab-algo-console" class="tab-content">
+        <div class="algo-workspace-layout">
+          
+          <!-- Column A: Status & Terminal -->
+          <div class="algo-sidebar-pane">
+            
+            <!-- Connection Status Card (compact — full login is now in drawer) -->
+            <section class="card glass-card">
+              <div class="card-header">
+                <h3>Kotak Neo Connection</h3>
+                <span class="badge badge-paper" id="connection-status-badge">Paper Trading</span>
+              </div>
+              <div class="card-content">
+                <p class="helper-text mb-3">Link your Kotak Securities account to trade live strategies. Click the <strong>Connect Neo</strong> button in the top nav to authenticate.</p>
+                
+                <!-- Mode display when connected -->
+                <div class="neo-session-summary" id="neo-session-summary" style="display:none;">
+                  <div class="session-row"><span>UCC</span><strong id="tab3-ucc">—</strong></div>
+                  <div class="session-row"><span>MODE</span><strong id="tab3-mode">Paper</strong></div>
+                  <div class="session-row"><span>UNDERLYING</span><strong id="tab3-underlying">NIFTY</strong></div>
+                  <div class="session-row"><span>LOT SIZE</span><strong id="tab3-lotsize">25</strong></div>
+                </div>
+
+                <div class="neo-connection-mode mb-3" id="tab3-trade-mode" style="display:none;">
+                  <label class="radio-label">
+                    <input type="radio" name="neo-trade-mode" id="radio-paper" checked>
+                    <span>Simulated Paper Trading (Safe)</span>
+                  </label>
+                  <label class="radio-label">
+                    <input type="radio" name="neo-trade-mode" id="radio-live">
+                    <span>Live Trading (Production)</span>
+                  </label>
+                </div>
+
+                <button id="btn-neo-connect" class="btn btn-primary btn-full mt-3" style="width: 100%;">
+                  Open Connection Panel
+                </button>
+              </div>
+            </section>
+
+            <!-- Logger Console Card -->
+            <section class="card glass-card mt-3 flex-grow" style="display: flex; flex-direction: column; min-height: 250px;">
+              <div class="card-header">
+                <h3>API Transaction Logs</h3>
+                <button id="btn-clear-logs" class="btn-ghost-sm" style="font-size: 0.65rem;">Clear Logs</button>
+              </div>
+              <div class="card-content flex-grow" style="padding: 0.5rem; overflow: hidden; display: flex; flex-direction: column;">
+                <div class="api-console-terminal" id="api-console-terminal" style="flex: 1; overflow-y: auto;">
+                  <div class="terminal-line system-line">[NEO API] Paper Trading initialized successfully.</div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Column B: Real-Time Position Book Tracker -->
+          <div class="algo-main-pane">
+            <section class="card glass-card h-100" style="display: flex; flex-direction: column; height: 100%;">
+              <div class="card-header">
+                <h3>Kotak Neo Positions Book</h3>
+                <div class="pos-book-header-right">
+                  <button id="btn-refresh-positions" class="btn btn-secondary btn-sm" style="font-size: 0.7rem; padding: 0.25rem 0.5rem;">🔄 Refresh Book</button>
+                </div>
+              </div>
+              <div class="card-content flex-grow" style="overflow-y: auto; padding: 0;">
+                <table class="positions-table" id="positions-table">
+                  <thead>
+                    <tr>
+                      <th>PRODUCT</th>
+                      <th>TRADING SYMBOL</th>
+                      <th>QTY</th>
+                      <th>AVG PRICE</th>
+                      <th>LIVE LTP</th>
+                      <th>MARKET VALUE</th>
+                      <th>REALTIME P&L</th>
+                      <th>ACTIONS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="positions-table-body">
+                    <tr>
+                      <td colspan="8" class="empty-state">No Active Positions. Try placing orders from Tab 2 Strategy Sandbox.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- Total P&L Summary Bar -->
+              <div class="positions-summary-bar">
+                <div class="summary-stat">
+                  <span class="summary-label">TOTAL UNREALIZED P&L:</span>
+                  <span class="summary-value" id="total-pnl-value">₹0.00</span>
+                </div>
+                <div class="summary-stat">
+                  <span class="summary-label">TOTAL POSITIONS:</span>
+                  <span class="summary-value" id="total-positions-count">0</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ================= KOTAK NEO LOGIN DRAWER ================= -->
+  <div class="neo-drawer-overlay" id="neo-drawer-overlay"></div>
+  <div class="neo-login-drawer" id="neo-login-drawer" role="dialog" aria-label="Kotak Neo Connection Panel">
+    
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <span class="drawer-icon">🔗</span>
+        <div>
+          <h3>Kotak Neo API</h3>
+          <p class="drawer-subtitle">Authenticate to enable live data &amp; trading</p>
+        </div>
+      </div>
+      <button class="drawer-close-btn" id="btn-close-drawer" aria-label="Close drawer">✕</button>
+    </div>
+
+    <div class="drawer-body">
+
+      <!-- Trading Mode Toggle -->
+      <div class="drawer-mode-toggle">
+        <label class="mode-toggle-label">
+          <input type="radio" name="drawer-trade-mode" id="drawer-radio-paper" value="paper" checked>
+          <span class="mode-toggle-option paper-mode">
+            <span class="mode-icon">📊</span>
+            <span class="mode-text">Paper Trading</span>
+            <span class="mode-desc">Safe simulation</span>
+          </span>
+        </label>
+        <label class="mode-toggle-label">
+          <input type="radio" name="drawer-trade-mode" id="drawer-radio-live" value="live">
+          <span class="mode-toggle-option live-mode">
+            <span class="mode-icon">⚡</span>
+            <span class="mode-text">Live Trading</span>
+            <span class="mode-desc">Real orders</span>
+          </span>
+        </label>
+      </div>
+
+      <!-- Step Wizard (Live Trading only) -->
+      <div id="drawer-step-wizard">
+
+        <!-- Step Indicator -->
+        <div class="step-indicator" id="drawer-step-indicator">
+          <div class="step-pill active" id="step-pill-1">
+            <span class="step-num">1</span>
+            <span>Authenticate</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-pill" id="step-pill-2">
+            <span class="step-num">2</span>
+            <span>Validate MPIN</span>
+          </div>
+        </div>
+
+        <!-- Step 1: API credentials + TOTP -->
+        <div id="drawer-step-1">
+          <div class="drawer-form-group">
+            <label class="drawer-form-label" for="drawer-access-token">NEO Access Token</label>
+            <input type="password" id="drawer-access-token" class="drawer-input" placeholder="Paste plain token from NEO API dashboard" autocomplete="off">
+          </div>
+          <div class="drawer-form-group">
+            <label class="drawer-form-label" for="drawer-ucc">UCC / Client ID</label>
+            <input type="text" id="drawer-ucc" class="drawer-input" placeholder="e.g. AB1234">
+          </div>
+          <div class="drawer-form-group">
+            <label class="drawer-form-label" for="drawer-mobile">Registered Mobile (with 91 prefix)</label>
+            <input type="text" id="drawer-mobile" class="drawer-input" placeholder="91XXXXXXXXXX" maxlength="12">
+          </div>
+          <div class="drawer-form-group">
+            <label class="drawer-form-label" for="drawer-totp">TOTP Code (from Authenticator app)</label>
+            <input type="text" id="drawer-totp" class="drawer-input totp-input" placeholder="6-digit code" maxlength="6" inputmode="numeric">
+          </div>
+        </div>
+
+        <!-- Step 2: MPIN validation -->
+        <div id="drawer-step-2" style="display:none;">
+          <div class="step2-info">
+            <div class="step2-icon">✅</div>
+            <p>Step 1 complete. TOTP authentication successful. Now enter your 6-digit trading MPIN to activate the session.</p>
+          </div>
+          <div class="drawer-form-group">
+            <label class="drawer-form-label" for="drawer-mpin">6-Digit Trading MPIN</label>
+            <input type="password" id="drawer-mpin" class="drawer-input" placeholder="••••••" maxlength="6" inputmode="numeric">
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Connected session info (shown after successful auth) -->
+      <div id="drawer-session-info" class="drawer-session-info" style="display:none;">
+        <div class="session-status-circle">
+          <span>✓</span>
+        </div>
+        <div class="session-details">
+          <div class="session-detail-row">
+            <span class="sd-label">MODE</span>
+            <span class="sd-value" id="session-mode-label">Paper Trading</span>
+          </div>
+          <div class="session-detail-row">
+            <span class="sd-label">UCC</span>
+            <span class="sd-value" id="session-ucc-label">—</span>
+          </div>
+          <div class="session-detail-row">
+            <span class="sd-label">CONNECTED AT</span>
+            <span class="sd-value" id="session-time-label">—</span>
+          </div>
+          <div class="session-detail-row">
+            <span class="sd-label">UNDERLYING</span>
+            <span class="sd-value" id="session-underlying-label">NIFTY</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer error message -->
+      <div class="drawer-error" id="drawer-error" style="display:none;">
+        <span class="error-icon">⚠</span>
+        <span id="drawer-error-msg">Authentication failed.</span>
+      </div>
+
+      <!-- Primary CTA Button -->
+      <button id="drawer-action-btn" class="drawer-action-btn">
+        <span id="drawer-btn-spinner" class="btn-spinner" style="display:none;"></span>
+        <span id="drawer-btn-label">Launch Paper Trading</span>
+      </button>
+
+      <!-- Disconnect option (shown when connected) -->
+      <button id="drawer-disconnect-btn" class="drawer-disconnect-btn" style="display:none;">
+        Disconnect &amp; Clear Session
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ================= KOTAK NEO ORDER EXECUTION MODAL ================= -->
+  <div class="execution-modal-overlay" id="execution-modal">
+    <div class="execution-modal-card">
+      <div class="execution-modal-header">
+        <h3>🚀 Algorithmic Strategy Execution</h3>
+        <span class="execution-badge badge-paper" id="execution-modal-status">Transmitting...</span>
+      </div>
+      <div class="execution-modal-body">
+        <p class="helper-text mb-3">Sending multi-leg strategy parameters to your Kotak Securities trade session in parallel.</p>
+        
+        <div class="execution-legs-list" id="execution-legs-progress-list">
+          <!-- Asynchronous execution lines go here -->
+        </div>
+      </div>
+      <div class="execution-modal-footer">
+        <button id="btn-close-execution-modal" class="btn btn-secondary btn-full" style="display: none; width: 100%;">Close Console</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Application Logic Scripts -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>

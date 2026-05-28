@@ -1,0 +1,17 @@
+Skip to content
+You’re almost there — sign up to start building in Notion today.
+Sign up or login
+Client documentation
+Client documentation
+📚 Quick Navigation
+Getting started (15 min)
+Authentication
+Static IP Whitelisting for Retail Algo Trading
+Market Data APIs - Instrument/Quotes
+Trading APIs - Place/modify/cancel
+Portfolio and funds APIs
+Order Report APIs
+NEO Websocket
+Order & Position Streaming API (WebSocket)
+Troubleshooting - FAQs/Error codes
+API Reference
